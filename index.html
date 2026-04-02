@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSE Vault — Branch Resources</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --border: rgba(255,255,255,0.07);
+    --accent: #6ee7b7;
+    --accent2: #818cf8;
+    --accent3: #fb923c;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --tag-note: #22d3ee;
+    --tag-video: #f472b6;
+    --tag-img: #a78bfa;
+    --tag-misc: #fb923c;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated bg grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(110,231,183,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(110,231,183,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Glow orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.18;
+  }
+  .orb-1 { width: 600px; height: 600px; background: var(--accent); top: -200px; left: -200px; animation: driftA 18s ease-in-out infinite alternate; }
+  .orb-2 { width: 500px; height: 500px; background: var(--accent2); bottom: -150px; right: -150px; animation: driftB 22s ease-in-out infinite alternate; }
+  @keyframes driftA { to { transform: translate(80px, 60px); } }
+  @keyframes driftB { to { transform: translate(-60px, -80px); } }
+
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 40px;
+    background: rgba(10,10,15,0.75);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-logo span { color: var(--accent); }
+
+  .nav-badge {
+    background: rgba(110,231,183,0.12);
+    border: 1px solid rgba(110,231,183,0.25);
+    color: var(--accent);
+    font-size: 0.65rem;
+    padding: 3px 10px;
+    border-radius: 100px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+  .nav-stats {
+    font-size: 0.72rem;
+    color: var(--muted);
+    display: flex;
+    gap: 20px;
+  }
+  .nav-stats b { color: var(--accent); font-weight: 500; }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    z-index: 1;
+    padding: 80px 40px 60px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 30px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 20px;
+  }
+  h1 em {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-sub {
+    font-size: 0.95rem;
+    color: var(--muted);
+    max-width: 520px;
+    line-height: 1.7;
+    margin-bottom: 40px;
+  }
+
+  /* SEARCH */
+  .search-wrap {
+    display: flex;
+    gap: 12px;
+    max-width: 600px;
+    margin-bottom: 16px;
+  }
+  .search-box {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 20px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .search-box::placeholder { color: var(--muted); }
+  .search-box:focus {
+    border-color: rgba(110,231,183,0.4);
+    box-shadow: 0 0 0 3px rgba(110,231,183,0.07);
+  }
+  .search-btn {
+    background: var(--accent);
+    color: #0a0a0f;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 24px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+  .search-btn:hover { transform: translateY(-2px); opacity: 0.9; }
+
+  /* FILTERS */
+  .filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 50px;
+  }
+  .filter-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 7px 18px;
+    border-radius: 100px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.04em;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: rgba(110,231,183,0.1);
+    border-color: rgba(110,231,183,0.35);
+    color: var(--accent);
+  }
+
+  /* MAIN LAYOUT */
+  .main {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px 80px;
+  }
+
+  .section-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* FEATURED STRIP */
+  .featured-strip {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 50px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    cursor: pointer;
+    transition: transform 0.25s cubic-bezier(.34,1.56,.64,1), border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(110,231,183,0.04), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .card:hover { transform: translateY(-4px); border-color: rgba(110,231,183,0.2); box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+  .card:hover::after { opacity: 1; }
+
+  .card-big { padding: 32px; }
+  .card-big .card-title { font-size: 1.3rem; }
+
+  .card-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    margin-bottom: 18px;
+  }
+  .icon-note { background: rgba(34,211,238,0.1); }
+  .icon-video { background: rgba(244,114,182,0.1); }
+  .icon-img { background: rgba(167,139,250,0.1); }
+  .icon-misc { background: rgba(251,146,60,0.1); }
+
+  .card-tag {
+    display: inline-block;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 100px;
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+  .tag-note { background: rgba(34,211,238,0.1); color: var(--tag-note); }
+  .tag-video { background: rgba(244,114,182,0.1); color: var(--tag-video); }
+  .tag-img { background: rgba(167,139,250,0.1); color: var(--tag-img); }
+  .tag-misc { background: rgba(251,146,60,0.1); color: var(--tag-misc); }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.3;
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+
+  .card-meta {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+  }
+
+  .card-subject {
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .card-action {
+    background: rgba(110,231,183,0.08);
+    border: 1px solid rgba(110,231,183,0.15);
+    color: var(--accent);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 0.7rem;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .card-action:hover { background: rgba(110,231,183,0.15); transform: translateX(2px); }
+
+  /* GRID */
+  .resource-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 50px;
+  }
+
+  /* SUBJECT SECTIONS */
+  .subject-row {
+    margin-bottom: 48px;
+  }
+
+  .subject-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .subject-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  .subject-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: -0.01em;
+  }
+
+  .subject-count {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-left: auto;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 50px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 24px;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-label {
+    font-size: 0.68rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* UPLOAD BANNER */
+  .upload-banner {
+    background: var(--surface2);
+    border: 1px dashed rgba(110,231,183,0.25);
+    border-radius: 16px;
+    padding: 28px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 50px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .upload-banner:hover { border-color: rgba(110,231,183,0.5); background: rgba(110,231,183,0.04); }
+  .upload-text h3 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+  .upload-text p { font-size: 0.78rem; color: var(--muted); }
+  .upload-cta {
+    background: var(--accent);
+    color: #0a0a0f;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.82rem;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    flex-shrink: 0;
+  }
+  .upload-cta:hover { opacity: 0.88; transform: translateY(-1px); }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px;
+    width: min(90vw, 500px);
+    position: relative;
+    animation: modalIn 0.3s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes modalIn { from { transform: scale(0.9); opacity: 0; } }
+  .modal h2 { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; margin-bottom: 8px; }
+  .modal p { font-size: 0.8rem; color: var(--muted); margin-bottom: 24px; }
+  .modal-close {
+    position: absolute;
+    top: 16px; right: 16px;
+    background: none; border: none;
+    color: var(--muted); font-size: 1.2rem; cursor: pointer;
+  }
+  .modal-close:hover { color: var(--text); }
+  .drop-zone {
+    border: 2px dashed rgba(110,231,183,0.25);
+    border-radius: 14px;
+    padding: 40px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.82rem;
+    margin-bottom: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .drop-zone:hover { border-color: rgba(110,231,183,0.5); color: var(--accent); }
+  .drop-zone .drop-icon { font-size: 2rem; margin-bottom: 10px; display: block; }
+  .modal-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82rem;
+    outline: none;
+    margin-bottom: 14px;
+    transition: border-color 0.2s;
+  }
+  .modal-input:focus { border-color: rgba(110,231,183,0.4); }
+  .modal-input::placeholder { color: var(--muted); }
+  .modal-submit {
+    width: 100%;
+    background: var(--accent);
+    color: #0a0a0f;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .modal-submit:hover { opacity: 0.88; transform: translateY(-1px); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    background: var(--surface);
+    border: 1px solid rgba(110,231,183,0.3);
+    border-radius: 12px;
+    padding: 14px 20px;
+    font-size: 0.8rem;
+    color: var(--accent);
+    z-index: 300;
+    display: none;
+    animation: toastIn 0.3s ease;
+  }
+  .toast.show { display: block; }
+  @keyframes toastIn { from { transform: translateY(20px); opacity: 0; } }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 14px 20px; }
+    .hero { padding: 50px 20px 40px; }
+    .main { padding: 0 20px 60px; }
+    .featured-strip { grid-template-columns: 1fr; }
+    .stats-bar { grid-template-columns: repeat(2,1fr); }
+    h1 { font-size: 2.4rem; }
+    .upload-banner { flex-direction: column; align-items: flex-start; }
+    .nav-stats { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="uploadModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h2>Upload Resource</h2>
+    <p>Share notes, videos, images, or any file with your branch mates.</p>
+    <div class="drop-zone" onclick="document.getElementById('fileInput').click()">
+      <span class="drop-icon">📁</span>
+      Click to browse or drag & drop files here<br>
+      <span style="font-size:0.72rem; margin-top:6px; display:block;">PDF, MP4, PNG, DOCX, ZIP — max 100MB</span>
+    </div>
+    <input type="file" id="fileInput" style="display:none" multiple onchange="handleFile(this)">
+    <input class="modal-input" type="text" placeholder="Resource title..." id="resTitle">
+    <select class="modal-input" id="resSubject">
+      <option value="" disabled selected>Select subject...</option>
+      <option>Integral Calculus</option>
+      <option>Engineering Chemistry</option>
+      <option>Communicative English</option>
+      <option>Digital Logic Design</option>
+      <option>Python Programming</option>
+      <option>Data Structures</option>
+    </select>
+    <button class="modal-submit" onclick="submitUpload()">Upload Resource →</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">✓ Resource uploaded successfully!</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <span>◈</span> CSE<span>Vault</span>
+    <div class="nav-badge">1st Year · B.Tech</div>
+  </div>
+  <div class="nav-right">
+    <div class="nav-stats">
+      <span><b id="totalCount">24</b> resources</span>
+      <span><b>6</b> subjects</span>
+      <span><b>∞</b> access</span>
+    </div>
+    <button class="upload-cta" onclick="openModal()">+ Upload</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">CSE Branch Resources</div>
+  <h1>Your branch's<br><em>knowledge vault</em><br>— all in one place</h1>
+  <p class="hero-sub">Notes, videos, diagrams, and more — shared by your branch mates, for your branch mates. No login needed. Everything free.</p>
+
+  <div class="search-wrap">
+    <input class="search-box" type="text" placeholder="Search by subject, topic, keyword..." id="searchInput" oninput="filterCards()">
+    <button class="search-btn" onclick="filterCards()">Search</button>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+    <button class="filter-btn" onclick="setFilter('note', this)">📄 Notes</button>
+    <button class="filter-btn" onclick="setFilter('video', this)">🎬 Videos</button>
+    <button class="filter-btn" onclick="setFilter('image', this)">🖼 Diagrams</button>
+    <button class="filter-btn" onclick="setFilter('misc', this)">📦 Other</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- STATS -->
+  <div class="section-label">Overview</div>
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-num" id="s-total">24</div>
+      <div class="stat-label">Total Resources</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">6</div>
+      <div class="stat-label">Subjects</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">Free</div>
+      <div class="stat-label">Access</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">24/7</div>
+      <div class="stat-label">Available</div>
+    </div>
+  </div>
+
+  <!-- UPLOAD BANNER -->
+  <div class="upload-banner" onclick="openModal()">
+    <div class="upload-text">
+      <h3>📤 Got good notes or recordings?</h3>
+      <p>Upload and share with your entire branch. Help each other score better.</p>
+    </div>
+    <button class="upload-cta">Upload Resource</button>
+  </div>
+
+  <!-- FEATURED -->
+  <div class="section-label">Featured Resources</div>
+  <div class="featured-strip">
+    <div class="card card-big" data-type="note" data-subject="Data Structures">
+      <div class="card-icon icon-note">📄</div>
+      <div class="card-tag tag-note">Notes</div>
+      <div class="card-title">Circular Linked List — Complete Notes with Diagrams</div>
+      <div class="card-meta">Covers insertion at front/rear/position, deletion, traversal using `last` pointer and do-while loops. Includes visual memory diagrams.</div>
+      <div class="card-footer">
+        <span class="card-subject">Data Structures</span>
+        <a class="card-action" href="#">Download ↓</a>
+      </div>
+    </div>
+    <div class="card" data-type="note" data-subject="Digital Logic Design">
+      <div class="card-icon icon-note">📄</div>
+      <div class="card-tag tag-note">Notes</div>
+      <div class="card-title">K-Map Minimization (5-Variable)</div>
+      <div class="card-meta">SOP vs POS, prime implicants, don't cares, dual 4×4 grid grouping rules.</div>
+      <div class="card-footer">
+        <span class="card-subject">DLD</span>
+        <a class="card-action" href="#">Download ↓</a>
+      </div>
+    </div>
+    <div class="card" data-type="video" data-subject="Python Programming">
+      <div class="card-icon icon-video">🎬</div>
+      <div class="card-tag tag-video">Video</div>
+      <div class="card-title">Python Functions & Loops — Recorded Lecture</div>
+      <div class="card-meta">Step-by-step walkthroughs with real examples. 45 min.</div>
+      <div class="card-footer">
+        <span class="card-subject">Python</span>
+        <a class="card-action" href="#">Watch ▶</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALL RESOURCES GRID -->
+  <div class="section-label">All Resources</div>
+  <div class="resource-grid" id="resourceGrid">
+
+    <div class="card" data-type="note" data-subject="Integral Calculus">
+      <div class="card-icon icon-note">📄</div>
+      <div class="card-tag tag-note">Notes</div>
+      <div class="card-title">Vector Calculus — Gradient, Divergence & Curl</div>
+      <div class="card-meta">Real-life analogies, step-by-step derivations. Green's theorem included.</div>
+      <div class="card-footer">
+        <span class="card-subject">Integral Calculus</span>
+        <a class="card-action" href="#">Download ↓</a>
+      </div>
+    </div>
+
+    <div class="card" data-type="image" data-subject="Digital Logic Design">
+      <div class="card-icon icon-img">🖼</div>
+      <div class="card-tag tag-img">Diagram</div>
+      <div class="card-title">Number System Conversion Chart</div>
+      <div class="card-meta">Binary ↔ Octal ↔ Decimal ↔ Hex conversion reference sheet.</div>
+      <div class="card-footer">
+        <span class="card-subject">DLD</span>
+        <a class="card-action" href="#">View ↗</a>
+      </div>
+    </div>
+
+    <div class="card" data-type="note" data-subject="Communicative English">
+      <div class="card-icon icon-note">📄</div>
+      <div class="card-tag tag-note">Notes</div>
+      <div class="card-title">7 C's of Communication + Analogy Types</div>
+      <div class="card-meta">Formal email structure, tenses, passive voice, PEAS method for case studies.</div>
+      <div class="card-footer">
+        <span class="card-subject">Comm. English</span>
+        <a class="card-action" href="#">Download ↓</a>
+      </div>
+    </div>
+
+    <div class="card" data-type="video" data-subject="Data Structures">
+      <div class="card-icon icon-video">🎬</div>
+      <div class="card-tag tag-video">Video</div>
+      <div class="card-title">Hashing Methods & Collision Resolution</div>
+      <div class="card-meta">Open addressing, chaining, quadratic probing — recorded walkthrough.</div>
+      <div class="card-footer">
+        <span class="card-subject">Data Structures</span>
+        <a class="card-action" href="#">Watch ▶</a>
+      </div>
+    </div>
+
+    <div class="card" data-type="misc" data-subject="Engineering Chemistry">
+      <div class="card-icon icon-misc">📦</div>
+      <div class="card-tag tag-misc">Other</div>
+      <div class="card-title">Engineering Chemistry — Previous Year QP</div>
+      <div class="card-meta">2022, 2023, 2024 question papers with answer key references.</div>
+      <div class="card-footer">
+        <span class="card-subject">Engg. Chemistry</span>
+        <a class="card-action" href="#">Download ↓</a>
+      </div>
+    </div>
+
+    <div class="card" data-type="note" data-subject="Data Structures">
+      <div class="card-icon icon-note">📄</div>
+      <div class="card-tag tag-note">Notes</div>
+      <div class="card-title">Polynomial Linked List Representation in C</div>
+      <div class="card-meta">Node structure, insertion, display function — with line-by-line code comments.</div>
+      <div class="card-footer">
+        <span class="card-subject">Data Structures</span>
+        <a class="card-action" href="#">Download ↓</a>
+      </div>
+    </div>
+
+    <div class="card" data-type="image" data-subject="Integral Calculus">
+      <div class="card-icon icon-img">🖼</div>
+      <div class="card-tag tag-img">Diagram</div>
+      <div class="card-title">Triple Integral & Region of Integration Diagrams</div>
+      <div class="card-meta">Change of order of integration, polar coordinates — visual illustrations.</div>
+      <div class="card-footer">
+        <span class="card-subject">Integral Calculus</span>
+        <a class="card-action" href="#">View ↗</a>
+      </div>
+    </div>
+
+    <div class="card" data-type="misc" data-subject="Python Programming">
+      <div class="card-icon icon-misc">📦</div>
+      <div class="card-tag tag-misc">Other</div>
+      <div class="card-title">Python Lab Programs — Complete Set</div>
+      <div class="card-meta">All lab exercises with sample outputs. Array duplicate removal, two-pointer O(n) solutions.</div>
+      <div class="card-footer">
+        <span class="card-subject">Python</span>
+        <a class="card-action" href="#">Download ↓</a>
+      </div>
+    </div>
+
+    <div class="card" data-type="video" data-subject="Engineering Chemistry">
+      <div class="card-icon icon-video">🎬</div>
+      <div class="card-tag tag-video">Video</div>
+      <div class="card-title">Engineering Chemistry — Unit 2 Revision</div>
+      <div class="card-meta">Quick revision video, 30 min. Covers most exam-heavy topics.</div>
+      <div class="card-footer">
+        <span class="card-subject">Engg. Chemistry</span>
+        <a class="card-action" href="#">Watch ▶</a>
+      </div>
+    </div>
+
+    <div class="card" data-type="note" data-subject="Communicative English">
+      <div class="card-icon icon-note">📄</div>
+      <div class="card-tag tag-note">Notes</div>
+      <div class="card-title">Exam-Ready Answers — Communicative English</div>
+      <div class="card-meta">Grammar, writing skills, communication frameworks — all condensed for exams.</div>
+      <div class="card-footer">
+        <span class="card-subject">Comm. English</span>
+        <a class="card-action" href="#">Download ↓</a>
+      </div>
+    </div>
+
+    <div class="card" data-type="image" data-subject="Digital Logic Design">
+      <div class="card-icon icon-img">🖼</div>
+      <div class="card-tag tag-img">Diagram</div>
+      <div class="card-title">Logic Gate Symbols & Truth Tables</div>
+      <div class="card-meta">AND, OR, NOT, NAND, NOR, XOR, XNOR — quick reference poster.</div>
+      <div class="card-footer">
+        <span class="card-subject">DLD</span>
+        <a class="card-action" href="#">View ↗</a>
+      </div>
+    </div>
+
+    <div class="card" data-type="misc" data-subject="Integral Calculus">
+      <div class="card-icon icon-misc">📦</div>
+      <div class="card-tag tag-misc">Other</div>
+      <div class="card-title">Calculus Formula Sheet — All Units</div>
+      <div class="card-meta">Printable A4 cheat sheet. Integration, vector identities, key theorems.</div>
+      <div class="card-footer">
+        <span class="card-subject">Integral Calculus</span>
+        <a class="card-action" href="#">Download ↓</a>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+  let activeFilter = 'all';
+  let uploadCount = 24;
+
+  function setFilter(type, btn) {
+    activeFilter = type;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filterCards();
+  }
+
+  function filterCards() {
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    document.querySelectorAll('#resourceGrid .card').forEach(card => {
+      const type = card.dataset.type;
+      const subject = (card.dataset.subject || '').toLowerCase();
+      const title = card.querySelector('.card-title').textContent.toLowerCase();
+      const matchType = activeFilter === 'all' || type === activeFilter;
+      const matchSearch = !query || title.includes(query) || subject.includes(query);
+      card.style.display = matchType && matchSearch ? '' : 'none';
+    });
+  }
+
+  function openModal() {
+    document.getElementById('uploadModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('uploadModal').classList.remove('open');
+  }
+
+  document.getElementById('uploadModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  function handleFile(input) {
+    if (input.files.length > 0) {
+      const name = input.files[0].name.replace(/\.[^.]+$/, '');
+      document.getElementById('resTitle').value = name;
+    }
+  }
+
+  function submitUpload() {
+    const title = document.getElementById('resTitle').value.trim();
+    const subject = document.getElementById('resSubject').value;
+    if (!title || !subject) { alert('Please fill in title and subject.'); return; }
+
+    // Add card to grid
+    const grid = document.getElementById('resourceGrid');
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.type = 'misc';
+    card.dataset.subject = subject;
+    card.innerHTML = `
+      <div class="card-icon icon-misc">📁</div>
+      <div class="card-tag tag-misc">New</div>
+      <div class="card-title">${title}</div>
+      <div class="card-meta">Uploaded by you — shared with branch mates.</div>
+      <div class="card-footer">
+        <span class="card-subject">${subject}</span>
+        <a class="card-action" href="#">Download ↓</a>
+      </div>`;
+    grid.prepend(card);
+
+    uploadCount++;
+    document.getElementById('totalCount').textContent = uploadCount;
+    document.getElementById('s-total').textContent = uploadCount;
+
+    closeModal();
+    document.getElementById('resTitle').value = '';
+    document.getElementById('resSubject').value = '';
+
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+</script>
+</body>
+</html>
